@@ -16,3 +16,14 @@ data/cache/
 # Python cache
 __pycache__/
 *.pyc
+
+.venv/
+venv/
+models/
+data/cache/
+__pycache__/
+*.pyc
+.env
+*.gguf
+*.faiss
+*.npy
