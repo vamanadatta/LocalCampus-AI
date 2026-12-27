@@ -50,6 +50,19 @@ def _find_split_point(text: str, start: int, target_end: int) -> int:
     return target_end
 
 
+def _extend_through_table_row(text: str, start: int, end: int) -> int:
+    """Keep a serialized table row intact when a chunk boundary falls inside it."""
+    if end >= len(text) or text[end] == "\n":
+        return end
+
+    line_start = text.rfind("\n", 0, end) + 1
+    if line_start < start or not text.startswith("Table row:", line_start):
+        return end
+
+    line_end = text.find("\n", end)
+    return len(text) if line_end == -1 else line_end + 1
+
+
 def chunk_text_with_overlap(
     text: str,
     chunk_size: int = config.DEFAULT_CHUNK_SIZE,
@@ -79,6 +92,7 @@ def chunk_text_with_overlap(
         if end <= start:
             end = raw_end
 
+        end = _extend_through_table_row(cleaned, start, end)
         piece = cleaned[start:end].strip()
         if piece:
             # Skip tiny leftover fragments if they are purely trailing whitespace/punctuation
@@ -89,6 +103,13 @@ def chunk_text_with_overlap(
             break
 
         next_start = max(end - chunk_overlap, start + 1)
+        row_start = cleaned.rfind("\n", 0, next_start) + 1
+        if next_start > row_start and cleaned.startswith("Table row:", row_start):
+            row_end = cleaned.find("\n", next_start)
+            if row_end == -1:
+                break
+            next_start = row_end + 1
+
         # Avoid starting mid-word when sliding backward for overlap
         if next_start > 0 and next_start < text_len and cleaned[next_start - 1].isalnum():
             space_idx = cleaned.find(" ", next_start, end)

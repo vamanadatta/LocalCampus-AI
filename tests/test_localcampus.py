@@ -15,6 +15,7 @@ Covers:
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import numpy as np
 import pandas as pd
 import pymupdf as fitz
@@ -57,6 +58,33 @@ def _make_pdf_bytes(page_texts: list[str]) -> bytes:
     return data
 
 
+def _make_syllabus_table_pdf_bytes() -> bytes:
+    """Create a small bordered syllabus table with independently positioned cells."""
+    doc = fitz.open()
+    cover = doc.new_page()
+    cover.insert_text((50, 80), "Bachelor of Technology academic syllabus overview.", fontsize=11)
+
+    page = doc.new_page()
+    page.insert_text((50, 50), "Semester I", fontsize=11)
+    rows = [
+        ("Course Code", "Course Title", "Credits"),
+        ("22MTC01", "Linear Algebra & Calculus", "4"),
+    ]
+    x_positions = (55, 190, 475)
+    y_positions = (90, 125)
+    for y, row in zip(y_positions, rows):
+        for x, value in zip(x_positions, row):
+            page.insert_text((x, y), value, fontsize=10)
+    for x in (45, 175, 460, 530):
+        page.draw_line((x, 70), (x, 140), color=(0, 0, 0))
+    for y in (70, 105, 140):
+        page.draw_line((45, y), (530, y), color=(0, 0, 0))
+
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
 def _keyword_embed(texts: list[str]) -> np.ndarray:
     """Fast deterministic bag-of-keywords embedding for unit-testing FAISS logic."""
     vocab = [
@@ -64,6 +92,8 @@ def _keyword_embed(texts: list[str]) -> np.ndarray:
         "hostel", "tuition", "internship", "python", "grading",
         "minimum", "percent", "deadline", "semester", "policy",
         "mars", "weather", "banana",
+        "course", "code", "title", "linear", "algebra", "calculus",
+        "22mtc01", "4",
     ]
     mat = np.zeros((len(texts), len(vocab)), dtype=np.float32)
     for i, t in enumerate(texts):
@@ -90,6 +120,24 @@ class _StubLLM:
             text = self.reply
         else:
             text = "Minimum attendance is 75 percent [Page 2]."
+        return LLMResponse(text=text, backend="stub-local-test", elapsed_seconds=0.05)
+
+
+class _EvidenceLLM:
+    """Produce a deterministic answer only when the cited passage contains its fields."""
+
+    def generate(self, system_prompt: str, user_prompt: str, **_kwargs) -> LLMResponse:
+        del system_prompt
+        row = re.search(
+            r"Table row: Course Code: ([^|]+) \| Course Title: ([^|]+) \| Credits: ([^\n]+)",
+            user_prompt,
+        )
+        page = re.search(r"\[Excerpt \d+ \| Document: .*? \| Page (\d+) \|", user_prompt)
+        if row is None or page is None:
+            text = config.NOT_FOUND_MESSAGE
+        else:
+            code, title, credits = (value.strip() for value in row.groups())
+            text = f"{code}, {title}, {credits} credits [Page {page.group(1)}]."
         return LLMResponse(text=text, backend="stub-local-test", elapsed_seconds=0.05)
 
 
@@ -148,6 +196,53 @@ def test_extract_pdf_rejects_invalid_bytes():
         extract_pdf(b"not a real pdf", document_name="broken.pdf")
 
 
+def test_syllabus_table_question_retrieves_complete_row_and_source_page():
+    question = (
+        "What are the course code, title and credits of the Linear Algebra "
+        "and Calculus course in Semester I?"
+    )
+    document = extract_pdf(
+        _make_syllabus_table_pdf_bytes(),
+        document_name="cbit_syllabus.pdf",
+    )
+    table_page = document.pages[1]
+    assert (
+        "Table row: Course Code: 22MTC01 | Course Title: Linear Algebra & Calculus "
+        "| Credits: 4"
+    ) in table_page.cleaned_text
+
+    store, chunks, _cached = build_or_load_index(
+        document,
+        chunk_size=800,
+        chunk_overlap=100,
+        embed_fn=_keyword_embed,
+    )
+    matching_chunks = [chunk for chunk in chunks if "22MTC01" in chunk.text]
+    assert len(matching_chunks) == 1
+    assert matching_chunks[0].page_number == 2
+    assert "Linear Algebra & Calculus" in matching_chunks[0].text
+    assert "Credits: 4" in matching_chunks[0].text
+
+    pipeline = RAGPipeline(
+        vector_store=store,
+        document=document,
+        llm=_EvidenceLLM(),
+        min_relevance_score=0.25,
+    )
+    answer = pipeline.answer_question(
+        question,
+        top_k=2,
+        query_embed_fn=lambda text: _keyword_embed([text]),
+    )
+
+    assert answer.answer == "22MTC01, Linear Algebra & Calculus, 4 credits [Page 2]."
+    assert answer.not_found is False
+    assert answer.citations[0].page_number == 2
+    assert "22MTC01" in answer.citations[0].text
+    assert "Linear Algebra & Calculus" in answer.citations[0].text
+    assert "Credits: 4" in answer.citations[0].text
+
+
 # ---------------------------------------------------------------------------
 # 2. Chunk creation & metadata preservation tests
 # ---------------------------------------------------------------------------
@@ -163,6 +258,12 @@ def test_chunk_text_with_overlap_validation_and_progress():
         chunk_text_with_overlap(sample, chunk_size=100, chunk_overlap=100)
     with pytest.raises(ValueError):
         chunk_text_with_overlap(sample, chunk_size=0, chunk_overlap=0)
+
+
+def test_chunk_text_keeps_serialized_table_rows_intact():
+    row = "Table row: Course Code: 22MTC01 | Course Title: Linear Algebra & Calculus | Credits: 4"
+    pieces = chunk_text_with_overlap(f"{'x' * 125}\n{row}", chunk_size=160, chunk_overlap=20)
+    assert any(row in piece for piece, _start, _end in pieces)
 
 
 def test_chunk_document_preserves_page_and_doc_metadata():

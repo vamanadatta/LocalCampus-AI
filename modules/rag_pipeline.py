@@ -83,9 +83,9 @@ def _index_cache_dir(
     chunk_overlap: int,
     embedding_model: str,
 ) -> Path:
-    """Compute a deterministic cache folder name for a document + chunking setup."""
+    """Compute a deterministic cache folder name for the current extraction format."""
     model_slug = embedding_model.replace("/", "_").replace(" ", "_")
-    return config.CACHE_DIR / f"{file_hash}_cs{chunk_size}_ov{chunk_overlap}_{model_slug}"
+    return config.CACHE_DIR / f"{file_hash}_cs{chunk_size}_ov{chunk_overlap}_{model_slug}_tables-v2"
 
 
 def build_or_load_index(

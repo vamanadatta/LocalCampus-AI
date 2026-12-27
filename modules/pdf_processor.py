@@ -100,6 +100,40 @@ def _count_alphanumeric(text: str) -> int:
     return sum(1 for ch in text if ch.isalnum())
 
 
+def _extract_table_rows(page: fitz.Page) -> list[str]:
+    """Serialize detected PDF table rows with their column headers."""
+    serialized_rows: list[str] = []
+
+    for table in page.find_tables().tables:
+        rows = table.extract()
+        headers = [str(value or "").strip() for value in table.header.names]
+        if (
+            any(headers)
+            and not table.header.external
+            and rows
+            and [str(value or "").strip() for value in rows[0]] == headers
+        ):
+            rows = rows[1:]
+        if not any(headers):
+            headers = [""] * max((len(row) for row in rows), default=0)
+
+        for row in rows:
+            cells = [re.sub(r"\s+", " ", str(value or "")).strip() for value in row]
+            if not any(cells):
+                continue
+
+            fields = []
+            for index, value in enumerate(cells):
+                if not value:
+                    continue
+                label = headers[index] if index < len(headers) else ""
+                fields.append(f"{label or f'Column {index + 1}'}: {value}")
+            if fields:
+                serialized_rows.append("Table row: " + " | ".join(fields))
+
+    return serialized_rows
+
+
 def extract_pdf(
     source: Union[str, Path, bytes, BinaryIO],
     document_name: str | None = None,
@@ -152,6 +186,9 @@ def extract_pdf(
             page = pdf[idx]
             page_num = idx + 1  # Preserve exact 1-indexed PDF page number
             raw_text = page.get_text("text") or ""
+            table_rows = _extract_table_rows(page)
+            if table_rows:
+                raw_text = f"{raw_text.rstrip()}\n\n" + "\n".join(table_rows)
             cleaned_text = clean_extracted_text(raw_text)
             char_count = _count_alphanumeric(cleaned_text)
             has_images = len(page.get_images(full=False)) > 0

@@ -12,6 +12,7 @@ It allows universities and students to upload PDFs (40+ pages supported), index 
 - **Robust PDF Processing (PyMuPDF):**
   - Supports 40+ page PDFs.
   - Preserves exact 1-indexed page numbers.
+  - Reconstructs detected table rows with their column headers for retrieval.
   - Tracks empty/low-text pages (never silently ignored).
   - Detects likely scanned PDFs and explains when OCR is required (e.g., `ocrmypdf`).
 - **Configurable Retrieval & Caching:**
