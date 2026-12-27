@@ -6,3 +6,13 @@ __pycache__/
 .git/
 .pytest_cache/
 .DS_Store
+
+# Large AI models
+models/*.gguf
+
+# Generated embedding cache
+data/cache/
+
+# Python cache
+__pycache__/
+*.pyc
