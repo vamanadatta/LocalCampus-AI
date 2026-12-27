@@ -13,6 +13,12 @@ import json
 import numpy as np
 import faiss
 
+# Avoid OpenMP thread-pool conflicts when torch and faiss-cpu share a process
+try:
+    faiss.omp_set_num_threads(1)
+except Exception:
+    pass
+
 from modules.text_chunker import TextChunk
 
 

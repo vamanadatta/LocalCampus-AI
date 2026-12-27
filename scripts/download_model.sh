@@ -43,15 +43,17 @@ if [[ ! "${CONFIRM}" =~ ^[Yy]$ ]]; then
     exit 0
 fi
 
-echo "Downloading with resume & progress bar..."
+PART_FILE="${TARGET_FILE}.part"
+echo "Downloading with resume, auto-retry & progress bar..."
 if command -v curl >/dev/null 2>&1; then
-    curl -L --fail --continue-at - --progress-bar -o "${TARGET_FILE}" "${MODEL_URL}"
+    curl -L --fail --retry 10 --retry-delay 5 --retry-all-errors --continue-at - --progress-bar -o "${PART_FILE}" "${MODEL_URL}"
 elif command -v wget >/dev/null 2>&1; then
-    wget -c --show-progress -O "${TARGET_FILE}" "${MODEL_URL}"
+    wget -c --tries=10 --show-progress -O "${PART_FILE}" "${MODEL_URL}"
 else
     echo "ERROR: Neither curl nor wget is installed. Please install curl and retry."
     exit 1
 fi
+mv -f "${PART_FILE}" "${TARGET_FILE}"
 
 FINAL_MB=$(du -m "${TARGET_FILE}" | cut -f1)
 echo ""

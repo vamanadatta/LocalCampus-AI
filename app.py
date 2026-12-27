@@ -6,6 +6,14 @@ Launch with:
 
 from __future__ import annotations
 
+import os
+
+# Guard against OpenMP thread-pool collisions between torch, faiss-cpu, and llama.cpp
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
 import streamlit as st
 
 import config
