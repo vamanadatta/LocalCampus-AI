@@ -57,15 +57,31 @@ class RAGAnswer:
     top_score: float = 0.0
 
 
-def build_grounded_prompt(question: str, results: list[RetrievalResult]) -> str:
-    """Build the user prompt containing ONLY retrieved excerpts with exact page headers."""
+def build_grounded_prompt(
+    question: str,
+    results: list[RetrievalResult],
+    max_context_chars: int = 9000,
+) -> str:
+    """Build the user prompt containing ONLY retrieved excerpts with exact page headers.
+
+    Caps total excerpt characters so large chunk sizes or high top-k values stay
+    safely within the local model's context window.
+    """
     context_blocks: list[str] = []
+    used_chars = 0
     for i, res in enumerate(results, start=1):
         c = res.chunk
-        context_blocks.append(
+        header = (
             f"[Excerpt {i} | Document: {c.document_name} | Page {c.page_number} | "
-            f"Relevance: {res.score:.3f}]\n{c.text}"
+            f"Relevance: {res.score:.3f}]\n"
         )
+        remaining = max_context_chars - used_chars - len(header)
+        if remaining <= 80:
+            break
+        excerpt_text = c.text if len(c.text) <= remaining else c.text[:remaining].rsplit(" ", 1)[0] + "..."
+        block = header + excerpt_text
+        context_blocks.append(block)
+        used_chars += len(block)
 
     joined_context = "\n\n---\n\n".join(context_blocks)
     return (

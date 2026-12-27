@@ -18,6 +18,7 @@ import time
 import config
 
 _LLM_LOCK = threading.Lock()
+_GEN_LOCK = threading.Lock()
 _CACHED_LLM: dict[str, object] = {}
 
 
@@ -133,16 +134,18 @@ def _generate_with_python(
     """Run CPU inference via llama-cpp-python."""
     llm = _load_llama_cpp_model(model_path)
     start = time.perf_counter()
-    output = llm.create_chat_completion(
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        max_tokens=max_tokens,
-        temperature=temperature,
-        top_p=config.LLM_TOP_P,
-        repeat_penalty=config.LLM_REPEAT_PENALTY,
-    )
+    # Serialize calls into the underlying llama.cpp C++ context to prevent SIGSEGV on concurrent Streamlit reruns
+    with _GEN_LOCK:
+        output = llm.create_chat_completion(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=config.LLM_TOP_P,
+            repeat_penalty=config.LLM_REPEAT_PENALTY,
+        )
     elapsed = time.perf_counter() - start
     text = output["choices"][0]["message"]["content"].strip()
     usage = output.get("usage", {})

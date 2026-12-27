@@ -118,7 +118,7 @@ with st.sidebar:
         value=config.DEFAULT_CHUNK_SIZE,
         step=50,
     )
-    max_overlap = max(0, chunk_size - 50)
+    max_overlap = min(chunk_size // 2, 500)
     default_ov = min(config.DEFAULT_CHUNK_OVERLAP, max_overlap)
     chunk_overlap = st.slider(
         "Chunk overlap (characters)",
@@ -126,6 +126,7 @@ with st.sidebar:
         max_value=max_overlap,
         value=default_ov,
         step=25,
+        help="Capped at 50% of chunk size (max 500) to avoid huge duplicate chunk indexes.",
     )
     top_k = st.slider("Retrieved passages (top-k)", min_value=1, max_value=10, value=config.DEFAULT_TOP_K)
     min_score = st.slider(

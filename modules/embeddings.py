@@ -40,13 +40,14 @@ def embed_texts(
         return np.empty((0, 0), dtype=np.float32)
 
     model = get_embedding_model(model_name)
-    vectors = model.encode(
-        texts,
-        batch_size=batch_size,
-        show_progress_bar=False,
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-    )
+    with _MODEL_LOCK:
+        vectors = model.encode(
+            texts,
+            batch_size=batch_size,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
     return np.asarray(vectors, dtype=np.float32)
 
 
