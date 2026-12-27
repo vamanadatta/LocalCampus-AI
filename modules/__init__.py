@@ -1,0 +1,1 @@
+"""LocalCampus AI core modules."""

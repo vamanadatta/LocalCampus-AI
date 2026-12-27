@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Local LLM weights (large files — download via scripts/download_model.sh)
+models/*.gguf
+models/llama.cpp/
+!models/.gitkeep
+
+# Uploaded/cached document data
+data/uploads/
+data/cache/
+!data/.gitkeep
+
+# Generated evaluation runs (keep template CSV)
+evaluation/results/*.csv
+evaluation/results/*.xlsx
+evaluation/results/*.png
+!evaluation/results/.gitkeep
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+*.log

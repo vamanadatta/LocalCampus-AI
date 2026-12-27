@@ -1,0 +1,26 @@
+Question ID,Difficulty,Question,Expected answer,Source page (expected),Notes
+Q01,Easy,[Replace with easy factual question #1 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q02,Easy,[Replace with easy factual question #2 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q03,Easy,[Replace with easy factual question #3 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q04,Easy,[Replace with easy factual question #4 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q05,Easy,[Replace with easy factual question #5 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q06,Easy,[Replace with easy factual question #6 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q07,Easy,[Replace with easy factual question #7 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q08,Easy,[Replace with easy factual question #8 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q09,Easy,[Replace with easy factual question #9 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q10,Easy,[Replace with easy factual question #10 from your uploaded PDF],[Replace with exact answer found in PDF],,Template — replace after uploading source PDF
+Q11,Hard,[Replace with multi-step or cross-section hard question #1 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q12,Hard,[Replace with multi-step or cross-section hard question #2 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q13,Hard,[Replace with multi-step or cross-section hard question #3 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q14,Hard,[Replace with multi-step or cross-section hard question #4 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q15,Hard,[Replace with multi-step or cross-section hard question #5 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q16,Hard,[Replace with multi-step or cross-section hard question #6 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q17,Hard,[Replace with multi-step or cross-section hard question #7 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q18,Hard,[Replace with multi-step or cross-section hard question #8 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q19,Hard,[Replace with multi-step or cross-section hard question #9 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q20,Hard,[Replace with multi-step or cross-section hard question #10 from your uploaded PDF],[Replace with complete grounded expected answer],,Template — requires combining details or exact conditions
+Q21,Unanswerable,[Replace with an out-of-scope question NOT answered anywhere in your PDF],I could not find this information in the uploaded document.,N/A,Template — verify topic truly does not appear in PDF
+Q22,Unanswerable,[Replace with a plausible-sounding question NOT present in your PDF],I could not find this information in the uploaded document.,N/A,Template — verify topic truly does not appear in PDF
+Q23,Unanswerable,[Replace with a future/external-fact question NOT present in your PDF],I could not find this information in the uploaded document.,N/A,Template — verify topic truly does not appear in PDF
+Q24,Unanswerable,[Replace with a specific numeric/policy detail NOT present in your PDF],I could not find this information in the uploaded document.,N/A,Template — verify topic truly does not appear in PDF
+Q25,Unanswerable,[Replace with a completely unrelated question NOT present in your PDF],I could not find this information in the uploaded document.,N/A,Template — verify topic truly does not appear in PDF
